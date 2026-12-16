@@ -256,7 +256,7 @@ function changeStudentPreviewGroup(group){if(!inStudentPreview()||!studentPrevie
 function exitStudentPreview(){if(!inStudentPreview())return;const raw=studentPreviewSource;studentPreviewSource=null;studentPreviewGroup='';studentPreviewResults=[];++studentPreviewEpoch;currentTest=null;testAnswers={};tableWork={};testSending=false;data=raw;if(studentPreviewFilters)[resultGroup,resultKind,resultLesson,resultStudent]=studentPreviewFilters;studentPreviewFilters=null;page=studentPreviewReturnPage;render();}
 async function reloadDashboardData(){
  const session=token,preview=studentPreviewEpoch;resetCabinetData();const generation=cabinetGeneration;
- const raw=await api('cabinetData',session,'home');
+ const raw=await fetchCabinetData(session,'home');
  if(session!==token||preview!==studentPreviewEpoch||generation!==cabinetGeneration)return false;
  cabinetHome={lessons:raw.lessons.slice(),counts:raw.counts};
  if(inStudentPreview()){studentPreviewSource=raw;data=studentPreviewDashboard(raw);await Promise.all(['catalog','students'].map(cabinetSection));}
@@ -696,9 +696,40 @@ function renderAttempt(a){let lesson=data.lessons.find(l=>l.id===a.lessonId);let
 function attempt(id){run(()=>showAttempt(id));}
 function downloadCSV(){let cell=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';let rows=[['Оқушы','Тақырып','Балл','Ең жоғары балл','Пайыз','Әрекет','Уақыт'],...filteredResultAttempts().map(a=>[a.name,lessonLabel(a),a.score,a.max,a.percent,a.number,a.at])];let url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='UBT-natizheler.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function signOut(){studentPreviewSource=null;studentPreviewResults=[];++studentPreviewEpoch;const oldToken=token;clearSessionToken();token='';data=null;showLogin();run(()=>api('logout',oldToken));}
+// Compatibility with a still-deployed older backend. Both routes authenticate normally.
+let cabinetServerToken='',cabinetServerMode='unknown',legacyDashboardPromise=null,legacyDashboardOwner='',legacyDashboardGeneration=-1;
+async function fetchCabinetData(session,section){
+ if(!['home','catalog','students','attempts'].includes(section))throw Error('Бөлім түрі қате.');
+ const generation=cabinetGeneration;
+ if(cabinetServerToken!==session){cabinetServerToken=session;cabinetServerMode='unknown';legacyDashboardPromise=null;}
+ if(cabinetServerMode!=='legacy'){
+  try{const result=await api('cabinetData',session,section);if(token===session&&generation===cabinetGeneration)cabinetServerMode='native';return result;}
+  catch(error){
+   // Only an unavailable transport method permits using the original authenticated route.
+   // Expired sessions, teacher-only access errors, timeouts and other failures propagate.
+   if(!/^(?:Error:\s*)?Рұқсат етілмеген сұрау\.\s*$/.test(String(error?.message||'')))throw error;
+   if(token!==session||generation!==cabinetGeneration)throw error;
+   cabinetServerMode='legacy';
+  }
+ }
+ let pending=legacyDashboardPromise;
+ if(!pending||legacyDashboardOwner!==session||legacyDashboardGeneration!==generation){
+  const own=api('dashboard',session).catch(error=>{if(legacyDashboardPromise===own)legacyDashboardPromise=null;throw error;});
+  pending=own;
+  if(token===session&&generation===cabinetGeneration){legacyDashboardPromise=own;legacyDashboardOwner=session;legacyDashboardGeneration=generation;}
+ }
+ const raw=await pending;
+ if(section==='catalog')return {lessons:raw.lessons||[]};
+ if(section==='students'){if(raw.user?.role!=='teacher')throw Error('Мұғалімге ғана рұқсат.');return {students:raw.students||[]};}
+ if(section==='attempts')return {attempts:raw.attempts||[]};
+ const ordinary=(raw.lessons||[]).filter(l=>!l.kind||l.kind==='lesson');
+ const published=ordinary.filter(l=>l.published).slice().sort((a,b)=>(Date.parse(b.created)||0)-(Date.parse(a.created)||0)||(Number(b.lessonNumber)||0)-(Number(a.lessonNumber)||0)||String(b.id).localeCompare(String(a.id)));
+ return {user:raw.user,lessons:published.slice(0,1),students:[],attempts:[],counts:{lessons:ordinary.length,published:published.length,drafts:raw.user?.role==='teacher'?ordinary.length-published.length:0}};
+}
+
 // Session-local section state. Never put pupil lists/results into shared or persistent caches.
 let topicsListOpen=false,cabinetGeneration=0,cabinetLoaded={catalog:false,students:false,attempts:false},cabinetPending=new Map(),cabinetHome=null,materialMemo=new Map();
-function resetCabinetData(){cabinetGeneration++;cabinetLoaded={catalog:false,students:false,attempts:false};cabinetPending.clear();materialMemo.clear();cabinetHome=null;}
+function resetCabinetData(){cabinetGeneration++;cabinetLoaded={catalog:false,students:false,attempts:false};cabinetPending.clear();materialMemo.clear();cabinetHome=null;legacyDashboardPromise=null;cabinetServerToken='';cabinetServerMode='unknown';legacyDashboardOwner='';legacyDashboardGeneration=-1;}
 function cabinetRaw(){return inStudentPreview()?studentPreviewSource:data;}
 function cabinetRequirements(p=page){
  if(inStudentPreview())return [];
@@ -714,7 +745,7 @@ function cabinetSection(section){
  if(cabinetLoaded[section])return Promise.resolve();
  const key=cabinetGeneration+':'+section;if(cabinetPending.has(key))return cabinetPending.get(key);
  const generation=cabinetGeneration,session=token;
- const request=api('cabinetData',token,section).then(result=>{
+ const request=fetchCabinetData(token,section).then(result=>{
   if(generation!==cabinetGeneration||session!==token||!data)return;
   const raw=cabinetRaw();if(!raw)return;
   if(section==='catalog')raw.lessons=result.lessons;

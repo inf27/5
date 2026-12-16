@@ -90,6 +90,19 @@ body>header{position:relative}
  .login-screen .login label:has(#rememberMe){margin-bottom:12px!important}
  .login-screen .login form+p{margin-top:10px!important;font-size:12px!important}
 }
+</style><style>
+/* Center the navigation group relative to the screen, independently of branding. */
+body.cabinet-ready>header{position:relative;justify-content:flex-start;min-height:62px}
+.cabinet-ready>header>.tag{margin-left:auto}
+.cabinet-ready>header>.cabinet-header-actions{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;width:min(38vw,440px);min-width:140px;max-width:none;gap:0;margin:0}
+.cabinet-header-actions button{flex:0 0 44px}
+@media(max-width:1000px){.cabinet-ready>header .brand-name{display:none}}
+@media(max-width:600px){
+ body.cabinet-ready>header{justify-content:flex-start;gap:4px;padding:8px 6px;min-height:60px}
+ .cabinet-ready>header>.tag{margin-left:auto}
+ .cabinet-ready>header>.cabinet-header-actions{flex:none;width:clamp(140px,calc(100vw - 180px),300px);min-width:140px;max-width:none;justify-content:space-between;gap:0}
+ .cabinet-ready>header>.brand .logo{margin-right:0}
+}
 </style></head><body><header><button id="menuToggle" class="menu-toggle" type="button" aria-label="Мәзірді ашу" aria-controls="mainNavigation" aria-expanded="false" onclick="toggleNavigation()" onmouseenter="enterNavigationHover()" onmouseleave="leaveNavigationHover(event)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="brand"><span class="logo">&lt;/&gt;</span><span class="brand-name">ИНФОРМАТИКА</span></div><div class="cabinet-header-actions"><button id="homePageButton" class="page-home secondary" type="button" onclick="showLatestTopic()" aria-label="Басты бетке оралу" title="Басты бетке оралу"><svg class="header-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9"/></svg><span class="header-action-label">Басты бет</span></button><button id="topicsPageButton" type="button" onclick="openTopicList()" aria-label="Тақырыптар тізімі" title="Тақырыптар тізімі"><svg class="header-action-icon topics-books-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="23" rx="1.5"/><rect x="11" y="5" width="7" height="23" rx="1.5"/><path d="m21 5 5-1 5 22-5 1zM5.5 10h2M5.5 23h2M13.5 10h2M13.5 23h2M23 10l4-.8"/></svg><span class="header-action-label">Тақырыптар тізімі</span></button><button id="homeFullscreen" class="secondary home-fullscreen" type="button" onclick="toggleMaterialFullscreen()" aria-label="Толық экран" title="Толық экран" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button></div><span class="tag">ҰБТ • 11-сынып</span></header><div id="status" role="status"></div><button id="navigationBackdrop" class="nav-backdrop" type="button" aria-label="Мәзірді жабу" onclick="closeNavigation()" tabindex="-1" hidden></button><div id="app"></div><footer class="site-copyright">© <span id="copyrightYear">2026</span> НҰРЛАН АҒАЙ</footer><dialog id="dialog"><div id="dialogBody"></div><button class="secondary" onclick="document.querySelector('dialog').close()">Жабу</button></dialog><script>
 {const yearLabel=document.getElementById("copyrightYear");if(yearLabel)yearLabel.textContent=new Date().getFullYear();}
 
@@ -237,9 +250,9 @@ function connectBridge(){
   const scriptUrl=String(window.UBT_CONFIG?.scriptUrl||'');let url;
   try{url=new URL(scriptUrl);if(url.origin!=='https://script.google.com'||!/^\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(url.pathname))throw Error();}catch(e){reject(Error('Алдымен config.js ішіне Apps Script /exec сілтемесін енгізіңіз.'));return;}
   if(!/^https:\/\/[a-z0-9-]+\.github\.io$/.test(location.origin)){reject(Error('Платформаны жарияланған GitHub Pages сілтемесінен ашыңыз.'));return;}
-  bridgeChannel='ubt-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  bridgeFailed=false;bridgeChannel='ubt-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   url.searchParams.set('channel',bridgeChannel);
-  const timer=setTimeout(()=>{bridgeFailed=true;reject(Error('Сервермен байланыс орнатылмады. Біраз уақыттан кейін бетті жаңартып көріңіз. Қате қайталанса, мұғалімге хабарласыңыз.'));},30000);
+  const timer=setTimeout(()=>{bridgeFailed=true;window.removeEventListener('message',listener);const stale=document.getElementById('ubtBridge');if(stale)stale.remove();bridgeReadyPromise=null;reject(Error('Сервермен байланыс орнатылмады. Біраз уақыттан кейін бетті жаңартып көріңіз. Қате қайталанса, мұғалімге хабарласыңыз.'));},30000);
   function listener(event){
    const m=event.data;
    if(!m||m.channel!==bridgeChannel||!trustedBridgeOrigin(event.origin)||!isInsideBridge(event.source))return;
@@ -263,6 +276,15 @@ async function api(method,...args){
   pendingCalls.set(id,{resolve,reject,timer});
   try{bridgeWindow.postMessage({type:'UBT_RPC',channel:bridgeChannel,id,method,args},bridgeOrigin);}catch(e){clearTimeout(timer);pendingCalls.delete(id);reject(e);}
  });
+}
+// Establish only transport in advance: no account data is requested.
+function warmCabinetConnection(){
+ if(bridgeReadyPromise||!window.UBT_CONFIG?.scriptUrl)return;
+ connectBridge().catch(()=>{});
+}
+function scheduleCabinetConnection(){
+ if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(warmCabinetConnection,{timeout:1000});
+ else if(typeof window.requestAnimationFrame==='function')window.requestAnimationFrame(()=>setTimeout(warmCabinetConnection,0));
 }
 const buttonRunLocks=new WeakMap();
 async function run(fn,options={}){
@@ -292,7 +314,7 @@ function getBrowserDeviceSecret(){
  try{localStorage.setItem('ubt-browser-device',transientDeviceSecret);}catch(e){try{sessionStorage.setItem('ubt-browser-device',transientDeviceSecret);}catch(ignore){}}
  return transientDeviceSecret;
 }
-function showLogin(){document.body.classList.add('login-screen');pendingLoginHome=null;document.body.classList.remove('test-reading');normalizeLoginURL();pageRouteReady=false;pageRouteEpoch++;selectedLessonId='';resetCabinetData();topicsListOpen=false;page='lessons';closeNavigation(false);setMaterialReading(false);document.body.classList.remove('cabinet-ready');document.getElementById('menuToggle').hidden=true;studentPreviewSource=null;studentPreviewResults=[];++studentPreviewEpoch;TEXTBOOKS=[];textbookFolderUrl='';textbooksLoaded=false;textbookCatalogToken='';textbookGrade='';app.innerHTML=`<section class="login"><div class="card"><p class="eyebrow">Білімге бастайтын қадам</p><h1>Қош келдіңіз!</h1><p class="muted">Сабақтарыңыз, жұмыс дәптеріңіз және үй тапсырмалары — бір кабинетте.</p><form id="loginForm"><label>Логин<input id="login" autocomplete="username" required></label><label>Құпиясөз<input id="password" type="password" autocomplete="current-password" required></label><label style="display:flex;align-items:center;gap:10px;margin:0 0 18px"><input id="rememberMe" type="checkbox">Мені есте сақтау</label><button style="width:100%">Кабинетке кіру →</button></form><p class="muted" style="font-size:13px;margin-top:18px">Оқушыға кіру деректерін мұғалім береді.</p></div></section>`;document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{let r=await api('login',document.getElementById('login').value,document.getElementById('password').value,document.getElementById('rememberMe').checked,getBrowserDeviceSecret());token=r.token;pendingLoginHome=r.home&&r.home.user?.id===r.user.id?{token:r.token,home:r.home}:null;saveSessionToken(token,r.expires,r.remembered===true);await refresh();});};}
+function showLogin(){scheduleCabinetConnection();document.body.classList.add('login-screen');pendingLoginHome=null;document.body.classList.remove('test-reading');normalizeLoginURL();pageRouteReady=false;pageRouteEpoch++;selectedLessonId='';resetCabinetData();topicsListOpen=false;page='lessons';closeNavigation(false);setMaterialReading(false);document.body.classList.remove('cabinet-ready');document.getElementById('menuToggle').hidden=true;studentPreviewSource=null;studentPreviewResults=[];++studentPreviewEpoch;TEXTBOOKS=[];textbookFolderUrl='';textbooksLoaded=false;textbookCatalogToken='';textbookGrade='';app.innerHTML=`<section class="login"><div class="card"><p class="eyebrow">Білімге бастайтын қадам</p><h1>Қош келдіңіз!</h1><p class="muted">Сабақтарыңыз, жұмыс дәптеріңіз және үй тапсырмалары — бір кабинетте.</p><form id="loginForm"><label>Логин<input id="login" autocomplete="username" required></label><label>Құпиясөз<input id="password" type="password" autocomplete="current-password" required></label><label style="display:flex;align-items:center;gap:10px;margin:0 0 18px"><input id="rememberMe" type="checkbox">Мені есте сақтау</label><button style="width:100%">Кабинетке кіру →</button></form><p class="muted" style="font-size:13px;margin-top:18px">Оқушыға кіру деректерін мұғалім береді.</p></div></section>`;document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{let r=await api('login',document.getElementById('login').value,document.getElementById('password').value,document.getElementById('rememberMe').checked,getBrowserDeviceSecret());token=r.token;pendingLoginHome=r.home&&r.home.user?.id===r.user.id?{token:r.token,home:r.home}:null;saveSessionToken(token,r.expires,r.remembered===true);await refresh();});};}
 async function refresh(){if(await reloadDashboardData()){
  const r=currentCabinetRoute();
  if(!pageRouteReady){restoreLoginDestination();pageRouteReady=true;await applyCabinetRoute();}
@@ -748,10 +770,16 @@ function confirmFinishTest(){
 function finishTest(){
  if(inStudentPreview()){finishStudentPreview();return;}
  if(testSending||data.user.role!=='student')return;testSending=true;document.getElementById('dialog').close();
- run(async()=>{try{let answers={};currentTest.questions.forEach(q=>answers[q.id]=testAnswers[q.id]||(q.type==='matching'?q.left.map(()=>-1):[]));let result=await api('submitTest',token,currentLesson,answers,requestId,currentTest.revision||0);try{localStorage.removeItem(draftKey());}catch(e){}await reloadDashboardData();if(result&&result.practice)renderAttempt(result.attempt);else await showAttempt(result);}finally{testSending=false;}});
+ run(async()=>{try{let answers={};currentTest.questions.forEach(q=>answers[q.id]=testAnswers[q.id]||(q.type==='matching'?q.left.map(()=>-1):[]));let result=await api('submitTest',token,currentLesson,answers,requestId,currentTest.revision||0);try{localStorage.removeItem(draftKey());}catch(e){}invalidateSubmittedResults();if(result&&result.practice)renderAttempt(result.attempt);else await showAttempt(result);}finally{testSending=false;}});
 }
 
 function answerText(q,a){if(q.type==='matching')return q.left.map((l,i)=>l+' → '+(q.options[a[i]]??'Жауап жоқ')).join('\n');return a.map(i=>q.options[i]).join('; ')||'Жауап жоқ';}
+function invalidateSubmittedResults(){
+ // The current lesson is unchanged by submitting; refresh only results on demand.
+ cabinetLoaded.attempts=false;cabinetPending.delete(cabinetGeneration+':attempts');
+ legacyDashboardPromise=null;
+ const raw=cabinetRaw();if(raw)raw.attempts=[];
+}
 async function showAttempt(id){const routeEpoch=pageRouteEpoch,owner=token;if(inStudentPreview()){const a=studentPreviewResults.find(a=>a.id===id&&a.group===studentPreviewGroup);if(a)renderAttempt(a);return;}let a=await api('getAttempt',token,id);if(owner!==token||routeEpoch!==pageRouteEpoch)return;commitCabinetRoute('/natizhe/'+encodeURIComponent(id));renderAttempt(a);}
 function renderAttempt(a){document.body.classList.remove('test-reading');setMaterialReading(false);let lesson=data.lessons.find(l=>l.id===a.lessonId);let canRetake=data.user.role==='student'&&lesson&&(!lesson.due||Date.now()<=new Date(lesson.due).getTime());document.getElementById('view').innerHTML=`<div class="card"><button class="secondary" onclick="nav('results')">← Нәтижелер</button><h2 style="margin-top:20px">${esc(lessonLabel(a))}</h2><p>${esc(a.name)} · ${a.preview?'Мұғалімнің сынақ нәтижесі':a.practice?'Қайталау жаттығуы':'Алғашқы тапсырған нәтиже'}</p><div class="stat">${a.score} / ${a.max} <span class="muted">· ${a.percent}%</span></div>${canRetake?`<p><button onclick="startTest('${a.lessonId}')">↻ Тестті қайта тапсыру</button></p><p class="muted">Қайталау — өзіңізді тексеруге арналған. Мұғалімде тек алғашқы нәтиже сақталады.</p>`:''}</div>${a.preview?'<div class="notice">Бұл сынақ нәтижесі оқушылар есебіне жазылмайды. Мұғалім кабинетіне қайтқанда өшіріледі.</div>':a.practice?'<div class="notice">Бұл — қайталау нәтижесі. Ол сақталмайды; бетті жапқаннан кейін қайта ашылмайды. Алғашқы тест нәтижесі өзгермейді.</div>':''}${renderPostTestReview(a.details.map(d=>d.question))}<h2>Қатемен жұмыс және жауаптарды талдау</h2>${a.details.map((d,i)=>`<section class="card ${d.points===d.max?'correct':'wrong'}"><h3>${i+1}. ${esc(d.question.text)}</h3>${d.question.context?`<pre>${esc(d.question.context)}</pre>`:''}<p><b>Сіздің жауабыңыз:</b></p><pre>${esc(answerText(d.question,d.answer))}</pre><p><b>Дұрыс жауап:</b></p><pre>${esc(answerText(d.question,d.question.answer))}</pre><p><b>Шығарылу жолы / түсіндірме:</b></p><pre>${esc(d.question.explanation)}</pre>${renderQuestionVisuals(null,d.question)}${renderWorkedTables(d.question)}<span class="tag">${d.points} / ${d.max} балл</span></section>`).join('')}`;}
 function attempt(id){run(()=>showAttempt(id));}
@@ -807,7 +835,7 @@ function cabinetSection(section){
  const key=cabinetGeneration+':'+section;if(cabinetPending.has(key))return cabinetPending.get(key);
  const generation=cabinetGeneration,session=token;
  const request=fetchCabinetData(token,section).then(result=>{
-  if(generation!==cabinetGeneration||session!==token||!data)return;
+  if(generation!==cabinetGeneration||session!==token||!data||cabinetPending.get(key)!==request)return;
   const raw=cabinetRaw();if(!raw)return;
   if(section==='catalog')raw.lessons=result.lessons;
   else if(section==='students')raw.students=result.students;

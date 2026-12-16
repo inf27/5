@@ -117,7 +117,19 @@ body.cabinet-ready>header{display:flex;justify-content:center;padding:6px 10px;m
  body.cabinet-ready:not(.material-reading):not(.test-reading)>header{position:sticky;top:0;z-index:40;background:#fff;flex-shrink:0;padding-top:max(6px,env(safe-area-inset-top));box-shadow:0 2px 8px #1826420a}
  body.cabinet-ready:not(.material-reading):not(.test-reading)>#status:not(:empty){top:calc(58px + env(safe-area-inset-top,0px));z-index:39}
 }
-</style><style>.lesson-download-list{display:grid;gap:10px}.lesson-download-list button{min-height:46px;text-align:left;white-space:normal}</style><style>.cabinet-lesson-heading{flex:1;min-width:0}.cabinet-lesson-heading .cabinet-lesson-number{margin:0 0 8px;color:#365cea;font-size:15px;font-weight:750;line-height:1.4}.cabinet-lesson-heading h2{margin:0 0 10px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}</style></head><body><header><div class="brand"><span class="logo">&lt;/&gt;</span><span class="brand-name">ИНФОРМАТИКА</span></div><span class="tag">ҰБТ • 11-сынып</span><div class="cabinet-header-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="Мәзірді ашу" aria-controls="mainNavigation" aria-expanded="false" onclick="toggleNavigation()" onmouseenter="enterNavigationHover()" onmouseleave="leaveNavigationHover(event)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="headerBack" class="secondary" type="button" onclick="cabinetHeaderBack()" aria-label="Артқа" title="Артқа"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><button id="homePageButton" class="page-home secondary" type="button" onclick="showLatestTopic()" aria-label="Басты бетке оралу" title="Басты бетке оралу"><svg class="header-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9"/></svg><span class="header-action-label">Басты бет</span></button><button id="topicsPageButton" type="button" onclick="openTopicList()" aria-label="Тақырыптар тізімі" title="Тақырыптар тізімі"><svg class="header-action-icon topics-books-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="23" rx="1.5"/><rect x="11" y="5" width="7" height="23" rx="1.5"/><path d="m21 5 5-1 5 22-5 1zM5.5 10h2M5.5 23h2M13.5 10h2M13.5 23h2M23 10l4-.8"/></svg><span class="header-action-label">Тақырыптар тізімі</span></button><button id="homeFullscreen" class="secondary home-fullscreen" type="button" onclick="toggleMaterialFullscreen()" aria-label="Толық экран" title="Толық экран" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button><button id="headerSignOut" class="secondary" type="button" onclick="signOut()" aria-label="Шығу" title="Шығу"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v16h5M9 12h12M17 8l4 4-4 4"/></svg></button></div></header><div id="status" role="status"></div><button id="navigationBackdrop" class="nav-backdrop" type="button" aria-label="Мәзірді жабу" onclick="closeNavigation()" tabindex="-1" hidden></button><div id="app"></div><footer class="site-copyright">© <span id="copyrightYear">2026</span> НҰРЛАН АҒАЙ</footer><dialog id="dialog"><div id="dialogBody"></div><button class="secondary" onclick="document.querySelector('dialog').close()">Жабу</button></dialog><script>
+</style><style>.lesson-download-list{display:grid;gap:10px}.lesson-download-list button{min-height:46px;text-align:left;white-space:normal}</style><style>.cabinet-lesson-heading{flex:1;min-width:0}.cabinet-lesson-heading .cabinet-lesson-number{margin:0 0 8px;color:#365cea;font-size:15px;font-weight:750;line-height:1.4}.cabinet-lesson-heading h2{margin:0 0 10px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}</style><style>
+@media(max-width:800px){
+ body.material-reading.mobile-material-flow:not(.menu-open),body.test-reading:not(.menu-open){overflow:visible;height:auto;min-height:100svh}
+ .mobile-material-flow #app,.mobile-material-flow .layout{height:auto;min-height:0}
+ .mobile-material-flow .layout>main{height:auto;min-height:0;display:block}
+ .mobile-material-flow #view{display:block;min-height:0}
+ .mobile-material-flow .material-stage{display:block;height:auto;min-height:0}
+ .mobile-material-flow .material-stage>iframe{display:block;flex:none;min-height:calc(100svh - 56px);border:0}
+ .mobile-material-flow .material-toolbar.reading-icon-toolbar{position:sticky;top:0;z-index:25;background:white;padding-top:max(6px,env(safe-area-inset-top))}
+ .test-reading .layout,.test-reading #app,.test-reading .layout>main,.test-reading #view{height:auto;max-height:none;overflow:visible}
+ .test-reading .layout{min-height:calc(100svh - 56px)}
+}
+</style></head><body><header><div class="brand"><span class="logo">&lt;/&gt;</span><span class="brand-name">ИНФОРМАТИКА</span></div><span class="tag">ҰБТ • 11-сынып</span><div class="cabinet-header-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="Мәзірді ашу" aria-controls="mainNavigation" aria-expanded="false" onclick="toggleNavigation()" onmouseenter="enterNavigationHover()" onmouseleave="leaveNavigationHover(event)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="headerBack" class="secondary" type="button" onclick="cabinetHeaderBack()" aria-label="Артқа" title="Артқа"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><button id="homePageButton" class="page-home secondary" type="button" onclick="showLatestTopic()" aria-label="Басты бетке оралу" title="Басты бетке оралу"><svg class="header-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9"/></svg><span class="header-action-label">Басты бет</span></button><button id="topicsPageButton" type="button" onclick="openTopicList()" aria-label="Тақырыптар тізімі" title="Тақырыптар тізімі"><svg class="header-action-icon topics-books-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="23" rx="1.5"/><rect x="11" y="5" width="7" height="23" rx="1.5"/><path d="m21 5 5-1 5 22-5 1zM5.5 10h2M5.5 23h2M13.5 10h2M13.5 23h2M23 10l4-.8"/></svg><span class="header-action-label">Тақырыптар тізімі</span></button><button id="homeFullscreen" class="secondary home-fullscreen" type="button" onclick="toggleMaterialFullscreen()" aria-label="Толық экран" title="Толық экран" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button><button id="headerSignOut" class="secondary" type="button" onclick="signOut()" aria-label="Шығу" title="Шығу"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v16h5M9 12h12M17 8l4 4-4 4"/></svg></button></div></header><div id="status" role="status"></div><button id="navigationBackdrop" class="nav-backdrop" type="button" aria-label="Мәзірді жабу" onclick="closeNavigation()" tabindex="-1" hidden></button><div id="app"></div><footer class="site-copyright">© <span id="copyrightYear">2026</span> НҰРЛАН АҒАЙ</footer><dialog id="dialog"><div id="dialogBody"></div><button class="secondary" onclick="document.querySelector('dialog').close()">Жабу</button></dialog><script>
 {const yearLabel=document.getElementById("copyrightYear");if(yearLabel)yearLabel.textContent=new Date().getFullYear();}
 
 let navigationReturnFocus=null,navigationHoverTimer=null;
@@ -170,7 +182,7 @@ function readingControlToolbar(lessonId){
 }
 
 function updateMaterialFullscreen(){const full=!!document.fullscreenElement,label=full?'Толық экраннан шығу':'Толық экран';for(const id of ['materialFullscreen','homeFullscreen']){const b=document.getElementById(id);if(b){b.innerHTML=readingControlIcon(full?'collapse':'expand');b.setAttribute('aria-label',label);b.setAttribute('title',label);b.setAttribute('aria-pressed',String(full));}}}
-function setMaterialReading(active){document.body.classList.toggle('material-reading',!!active);if(!active&&document.fullscreenElement&&document.exitFullscreen){try{const result=document.exitFullscreen();if(result&&result.catch)result.catch(()=>{});}catch(ignore){}}updateMaterialFullscreen();}
+function setMaterialReading(active){document.body.classList.remove('mobile-material-flow');document.body.classList.toggle('material-reading',!!active);if(!active&&document.fullscreenElement&&document.exitFullscreen){try{const result=document.exitFullscreen();if(result&&result.catch)result.catch(()=>{});}catch(ignore){}}updateMaterialFullscreen();}
 async function toggleMaterialFullscreen(){
  try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();}else{status('Материал оқу терезесінің толық аумағында ашылып тұр.');}}catch(ignore){status('Материал кеңейтілген оқу терезесінде ашылып тұр.');}updateMaterialFullscreen();
 }
@@ -678,12 +690,38 @@ document.addEventListener('keydown', function(event) {
   }
 }, true);
 }
+// Let mobile browsers scroll the top document instead of a nested reader.
+function materialDocumentSizing(channel){
+ if(!channel)return;
+ const small=window.matchMedia('(max-width:800px)');let scheduled=false,last=-1;
+ const style=document.createElement('style');style.textContent='@media(max-width:800px){html,body{height:auto!important;min-height:0!important;overflow:visible!important}body{display:flow-root!important}}';document.head.appendChild(style);
+ function measure(){
+  scheduled=false;if(!small.matches||!document.body)return;
+  const body=document.body,css=getComputedStyle(body);
+  const height=Math.ceil(Math.max(body.scrollHeight,body.offsetHeight,body.getBoundingClientRect().height)+(parseFloat(css.marginTop)||0)+(parseFloat(css.marginBottom)||0));
+  if(height>0&&height!==last){last=height;parent.postMessage({type:'ubt-material-height',channel,height},'*');}
+ }
+ function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(measure);}}
+ function ready(){
+  schedule();if(typeof ResizeObserver==='function')new ResizeObserver(schedule).observe(document.body);
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true});
+  document.addEventListener('load',schedule,true);if(document.fonts?.ready)document.fonts.ready.then(schedule);
+ }
+ document.addEventListener('DOMContentLoaded',ready,{once:true});window.addEventListener('load',schedule);window.addEventListener('resize',()=>{last=-1;schedule();});
+ if(document.readyState!=='loading')ready();
+}
+function applyMaterialDocumentHeight(frame,event,channel){
+ if(!frame.isConnected||event.source!==frame.contentWindow||event.data?.channel!==channel||event.data?.type!=='ubt-material-height')return false;
+ const height=event.data.height;
+ if(typeof window.matchMedia!=='function'||!window.matchMedia('(max-width:800px)').matches||!Number.isFinite(height)||height<1||height>500000)return false;
+ frame.style.height=Math.max(300,Math.ceil(height))+'px';document.body.classList.add('mobile-material-flow');return true;
+}
 function prepareMaterialDocument(html,stateChannel,bookChannel){
  const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('base').forEach(el=>el.remove());
  doc.documentElement.setAttribute('translate','no');doc.documentElement.classList.add('notranslate');
  if(!doc.querySelector('meta[name="google"][content="notranslate"]')){const translationMeta=doc.createElement('meta');translationMeta.setAttribute('name','google');translationMeta.setAttribute('content','notranslate');doc.head.appendChild(translationMeta);}
 
- const script=doc.createElement('script');script.textContent='('+installPageRestrictions.toString()+')();('+materialDocumentNavigation.toString()+')('+JSON.stringify(bookChannel||'')+');'+(stateChannel?'('+workbookPersistence.toString()+')('+JSON.stringify(stateChannel)+');':'');doc.head.insertBefore(script,doc.head.firstChild);
+ const script=doc.createElement('script');script.textContent='('+installPageRestrictions.toString()+')();('+materialDocumentNavigation.toString()+')('+JSON.stringify(bookChannel||'')+');('+materialDocumentSizing.toString()+')('+JSON.stringify(bookChannel||'')+');'+(stateChannel?'('+workbookPersistence.toString()+')('+JSON.stringify(stateChannel)+');':'');doc.head.insertBefore(script,doc.head.firstChild);
  return '<!doctype html>'+doc.documentElement.outerHTML;
 }
 function workbookPersistence(channel){
@@ -697,7 +735,7 @@ function workbookPersistence(channel){
 let workbookListener=null;let textbookMaterialListener=null;
 function material(id,kind){const routeEpoch=pageRouteEpoch;closeReadingPdf();if(inStudentPreview()&&(kind==='teacher'||!previewLessonAllowed(id)))return;const modeEpoch=studentPreviewEpoch;return run(async()=>{let html=await readMaterialFast(id,kind);if(modeEpoch!==studentPreviewEpoch||routeEpoch!==pageRouteEpoch)return;commitCabinetRoute(routeLessonPath(id,kind==='teacher'?'mugalim':'dapter'));const v=document.getElementById('view');const lesson=data.lessons.find(l=>l.id===id);v.innerHTML=`<section class="material-stage" aria-label="Сабақ материалын оқу">${readingControlToolbar(id)}<iframe id="lessonMaterialFrame" title="Сабақ материалы" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="fullscreen" allowfullscreen></iframe></section>`;closeNavigation(false);setMaterialReading(true);const frame=v.querySelector('iframe');let channel=null;
  if(textbookMaterialListener){window.removeEventListener('message',textbookMaterialListener);textbookMaterialListener=null;}
- const bookChannel=crypto.randomUUID();textbookMaterialListener=e=>{if(!frame.isConnected||e.source!==frame.contentWindow||!e.data||e.data.type!=='ubt-open-textbook'||e.data.channel!==bookChannel)return;openMaterialTextbook(e.data.fileId);};window.addEventListener('message',textbookMaterialListener);
+ const bookChannel=crypto.randomUUID();textbookMaterialListener=e=>{if(applyMaterialDocumentHeight(frame,e,bookChannel))return;if(!frame.isConnected||e.source!==frame.contentWindow||!e.data||e.data.type!=='ubt-open-textbook'||e.data.channel!==bookChannel)return;openMaterialTextbook(e.data.fileId);};window.addEventListener('message',textbookMaterialListener);
  if(workbookListener){window.removeEventListener('message',workbookListener);workbookListener=null;}
  if(kind==='workbook'&&data.user.role==='student'&&!inStudentPreview()){
   channel=crypto.randomUUID();let hash=2166136261;for(let i=0;i<html.length;i++)hash=Math.imul(hash^html.charCodeAt(i),16777619);const key='ubt-workbook:'+data.user.id+':'+id+':'+(hash>>>0);
@@ -787,6 +825,7 @@ function startTest(id){const routeEpoch=pageRouteEpoch;return run(async()=>{cons
 function answeredQuestion(q){const a=testAnswers[q.id]||[];return q.type==='matching'?q.left.every((_,i)=>Number.isInteger(a[i])&&a[i]>=0):a.length>0;}
 function partialQuestion(q){return q.type==='matching'&&!answeredQuestion(q)&&(testAnswers[q.id]||[]).some(x=>Number.isInteger(x)&&x>=0);}
 function renderTest(){
+ if(document.body.classList.contains('material-reading'))setMaterialReading(false);
  document.body.classList.add('test-reading');
  ensureWeeklyVisualContext(currentTest);
  persistTestDraft();

@@ -970,12 +970,30 @@ function enterStudentPreview(group,lessonId){
 let pageRouteReady=false,pageRouteEpoch=0,selectedLessonId='',routeShellOnly=false;
 const CABINET_ROUTES={lessons:'basty_bet',curriculum:'jospar',weekly:'aptalyq-testter',monthly:'ailyq-testter',textbooks:'oqulyqtar',students:'oqushylar',results:'natizheler',progress:'ulgerim',mistakes:'qateler',completion:'oryndalu',diagnostics:'diagnostika',openStats:'youtube'};
 const TEACHER_PAGES=new Set(['students','completion','diagnostics','openStats']);
-function routeLessonPath(id,part=''){return '/sabaq/'+encodeURIComponent(id)+(part?'/'+part:'');}
+function numberedLessonCandidates(number,group=''){
+ return (data?.lessons||[]).filter(l=>(l.kind||'lesson')==='lesson'&&Number(l.lessonNumber)===number&&(!group||l.group===group)&&(data.user.role==='teacher'||l.published&&l.group===data.user.group));
+}
+function numberedGroupValue(group){return encodeURIComponent(group).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}
+function routeLessonPath(id,part=''){
+ const lesson=data?.lessons?.find(l=>l.id===id),suffix={mugalim:'1',dapter:'2',test:'3'};
+ if(lesson&&(lesson.kind||'lesson')==='lesson'&&Number.isInteger(Number(lesson.lessonNumber))&&Number(lesson.lessonNumber)>0&&(!part||suffix[part])){
+  const same=numberedLessonCandidates(Number(lesson.lessonNumber)),needGroup=data.user.role==='teacher'&&(!cabinetLoaded.catalog||same.length>1);
+  return '/'+Number(lesson.lessonNumber)+'-sabaq'+(part?'_'+suffix[part]:'')+(needGroup&&lesson.group?'?top='+numberedGroupValue(lesson.group):'');
+ }
+ return '/sabaq/'+encodeURIComponent(id)+(part?'/'+part:'');
+}
+function chooseNumberedLesson(id,part){
+ const lesson=data?.lessons?.find(l=>l.id===id);if(!lesson)return;const suffix={mugalim:'1',dapter:'2',test:'3'};
+ commitCabinetRoute('/'+Number(lesson.lessonNumber)+'-sabaq'+(part?'_'+suffix[part]:'')+'?top='+numberedGroupValue(lesson.group));
+ return applyCabinetRoute();
+}
 function routePagePath(p){return '/'+(CABINET_ROUTES[p]||CABINET_ROUTES.lessons);}
 function currentCabinetRoute(){
  const hash=String(location.hash||'');if(/^#\d{1,4}$/.test(hash))return {kind:'public'};
  const numeric=hash.match(/^#sabaq=(\d{1,4})$/);if(numeric)return {kind:'number',number:Number(numeric[1])};
  let path;try{path=decodeURIComponent(hash.replace(/^#/,''));}catch(e){return {kind:'invalid'};}
+ const numbered=path.match(/^\/?([1-9]\d{0,3})-sabaq(?:_([123jmu]))?(?:\?top=([^#]+))?$/);
+ if(numbered){const number=Number(numbered[1]),group=numbered[3]||'',part={1:'mugalim',2:'dapter',3:'test',m:'mugalim',j:'dapter',u:'test'}[numbered[2]]||'',found=numberedLessonCandidates(number,group);return {kind:'lesson',numbered:true,number,group,id:found.length===1?found[0].id:'',part};}
  if(!path||path==='/')return {kind:'section',page:'lessons'};
  if(path==='/songy-sabaq')return {kind:'section',page:'lessons'};
  if(path==='/taqyryptar')return {kind:'topics'};
@@ -1017,12 +1035,19 @@ async function applyCabinetRoute(){
    r.page==='lessons'?routeOriginalUpload():routeOriginalAssessment();return;
   }
   if(r.kind==='lesson'||r.kind==='number'){
-   let lesson=data.lessons.find(l=>r.kind==='lesson'?l.id===r.id:l.lessonNumber===r.number&&l.published);
-   if(!lesson){await cabinetSection('catalog');if(!isCurrent())return;lesson=data.lessons.find(l=>r.kind==='lesson'?l.id===r.id:l.lessonNumber===r.number&&l.published);}
+   if(r.numbered&&!cabinetLoaded.catalog){await cabinetSection('catalog');if(!isCurrent())return;}
+   let candidates=r.numbered?numberedLessonCandidates(r.number,r.group):[];
+   if(r.numbered&&candidates.length>1){
+    selectedLessonId='';topicsListOpen=false;page='lessons';renderRouteShell();
+    document.getElementById('view').innerHTML='<section class="card"><h2>'+esc(r.number)+'-сабақ: топты таңдаңыз</h2><p>Осы нөмірлі сабақ бірнеше топта бар.</p><div class="actions">'+candidates.map(l=>'<button type="button" onclick="chooseNumberedLesson(\''+l.id+'\',\''+r.part+'\')">'+esc(l.group)+'</button>').join('')+'</div></section>';return;
+   }
+   let lesson=r.numbered?candidates[0]:data.lessons.find(l=>r.kind==='lesson'?l.id===r.id:l.lessonNumber===r.number&&l.published);
+   if(!lesson&&!r.numbered){await cabinetSection('catalog');if(!isCurrent())return;lesson=data.lessons.find(l=>r.kind==='lesson'?l.id===r.id:l.lessonNumber===r.number&&l.published);}
    if(!lesson)throw Error('Сабақ табылмады немесе сіздің тобыңызға жарияланбаған.');
+   if(r.numbered)r.id=lesson.id;
    if((r.part==='mugalim'||r.part==='faildar')&&data.user.role!=='teacher')throw Error('Мұғалімге ғана рұқсат.');
    selectedLessonId=lesson.id;topicsListOpen=false;page=['weekly','monthly'].includes(lesson.kind)?lesson.kind:'lessons';render();
-   if(r.kind==='number')commitCabinetRoute(routeLessonPath(lesson.id),true);
+   if(r.kind==='number'||r.numbered)commitCabinetRoute(routeLessonPath(lesson.id,r.part||''),true);
    if(r.part==='dapter'||r.part==='mugalim')await material(lesson.id,r.part==='mugalim'?'teacher':'workbook');
    else if(r.part==='test')await startTest(lesson.id);
    else if(r.part==='video')await watchVideo(lesson.id);
@@ -1118,7 +1143,7 @@ function cabinetHeaderBack(){
  if(inStudentPreview()){if(selectedLessonId)openTopicList();else showLatestTopic();return;}
  const trail=ensureCabinetTrail();if(!trail)return;
  const route=currentCabinetRoute();
- const parent=route.kind==='lesson'?(route.part?routeLessonPath(route.id):'/taqyryptar'):'';
+ const parent=route.kind==='lesson'?(route.part&&route.id?routeLessonPath(route.id):'/taqyryptar'):'';
  if(parent){
   let at=-1;for(let i=trail.index-1;i>=0;i--)if(trail.paths[i]===parent){at=i;break;}
   if(at>=0){history.go(at-trail.index);return;}
@@ -1191,7 +1216,7 @@ document.addEventListener('keydown',scheduleEdgeControls);
 
 // Login always uses the site's base URL. Keep only an internal destination per tab.
 let pendingLoginDestination='';
-function validLoginDestination(hash){return /^#(?:\/[A-Za-z0-9_/%-]+|sabaq=\d{1,4})$/.test(String(hash||''));}
+function validLoginDestination(hash){return /^#(?:\/[A-Za-z0-9_/%-]+|sabaq=\d{1,4})$/.test(String(hash||''))||/^#\/?[1-9]\d{0,3}-sabaq(?:_[123jmu])?(?:\?top=[A-Za-z0-9_%.-]+)?$/.test(String(hash||''));}
 function clearPendingLoginDestination(){pendingLoginDestination='';try{sessionStorage.removeItem('ubt-login-destination');}catch(ignore){}}
 function normalizeLoginURL(){
  if(/^#\d{1,4}$/.test(location.hash))return; // Existing public YouTube lesson URLs.

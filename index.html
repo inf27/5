@@ -129,7 +129,10 @@ body.cabinet-ready>header{display:flex;justify-content:center;padding:6px 10px;m
  .test-reading .layout,.test-reading #app,.test-reading .layout>main,.test-reading #view{height:auto;max-height:none;overflow:visible}
  .test-reading .layout{min-height:calc(100svh - 56px)}
 }
-</style></head><body><header><div class="brand"><span class="logo">&lt;/&gt;</span><span class="brand-name">ИНФОРМАТИКА</span></div><span class="tag">ҰБТ • 11-сынып</span><div class="cabinet-header-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="Мәзірді ашу" aria-controls="mainNavigation" aria-expanded="false" onclick="toggleNavigation()" onmouseenter="enterNavigationHover()" onmouseleave="leaveNavigationHover(event)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="headerBack" class="secondary" type="button" onclick="cabinetHeaderBack()" aria-label="Артқа" title="Артқа"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><button id="homePageButton" class="page-home secondary" type="button" onclick="showLatestTopic()" aria-label="Басты бетке оралу" title="Басты бетке оралу"><svg class="header-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9"/></svg><span class="header-action-label">Басты бет</span></button><button id="topicsPageButton" type="button" onclick="openTopicList()" aria-label="Тақырыптар тізімі" title="Тақырыптар тізімі"><svg class="header-action-icon topics-books-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="23" rx="1.5"/><rect x="11" y="5" width="7" height="23" rx="1.5"/><path d="m21 5 5-1 5 22-5 1zM5.5 10h2M5.5 23h2M13.5 10h2M13.5 23h2M23 10l4-.8"/></svg><span class="header-action-label">Тақырыптар тізімі</span></button><button id="homeFullscreen" class="secondary home-fullscreen" type="button" onclick="toggleMaterialFullscreen()" aria-label="Толық экран" title="Толық экран" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button><button id="headerSignOut" class="secondary" type="button" onclick="signOut()" aria-label="Шығу" title="Шығу"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v16h5M9 12h12M17 8l4 4-4 4"/></svg></button></div></header><div id="status" role="status"></div><button id="navigationBackdrop" class="nav-backdrop" type="button" aria-label="Мәзірді жабу" onclick="closeNavigation()" tabindex="-1" hidden></button><div id="app"></div><footer class="site-copyright">© <span id="copyrightYear">2026</span> НҰРЛАН АҒАЙ</footer><dialog id="dialog"><div id="dialogBody"></div><button class="secondary" onclick="document.querySelector('dialog').close()">Жабу</button></dialog><script>
+</style><style id="navigation-arrow-style">
+.page-edge-controls{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:90;margin:0;padding:5px;border:1px solid #dce4f3;background:#ffffffeb;border-radius:14px;box-shadow:0 3px 14px #18264216}.page-edge-controls[hidden]{display:none!important}.page-edge-controls button{display:grid;place-items:center;width:44px;height:44px;padding:9px;background:#eaf0ff;color:#294bb1;border-radius:10px}.page-edge-controls svg{width:25px;height:25px;display:block}.page-edge-controls button:disabled,.cabinet-header-actions button:disabled,.reading-controls button:disabled{cursor:default;opacity:.38}.page-edge-controls button:focus-visible{outline:3px solid #365cea;outline-offset:2px}
+@media(max-width:600px){.page-edge-controls{right:max(8px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));gap:6px;padding:4px}.cabinet-ready>header>.cabinet-header-actions{max-width:560px}.reading-controls{gap:4px}}
+</style></head><body><header><div class="brand"><span class="logo">&lt;/&gt;</span><span class="brand-name">ИНФОРМАТИКА</span></div><span class="tag">ҰБТ • 11-сынып</span><div class="cabinet-header-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="Мәзірді ашу" aria-controls="mainNavigation" aria-expanded="false" onclick="toggleNavigation()" onmouseenter="enterNavigationHover()" onmouseleave="leaveNavigationHover(event)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="headerBack" class="secondary" type="button" onclick="cabinetHeaderBack()" aria-label="Артқа" title="Артқа"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><button id="headerForward" class="secondary" type="button" onclick="cabinetHeaderForward()" aria-label="Алға" title="Алға" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5 7 7-7 7M17 12H3"/></svg></button><button id="homePageButton" class="page-home secondary" type="button" onclick="showLatestTopic()" aria-label="Басты бетке оралу" title="Басты бетке оралу"><svg class="header-action-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9"/></svg><span class="header-action-label">Басты бет</span></button><button id="topicsPageButton" type="button" onclick="openTopicList()" aria-label="Тақырыптар тізімі" title="Тақырыптар тізімі"><svg class="header-action-icon topics-books-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="23" rx="1.5"/><rect x="11" y="5" width="7" height="23" rx="1.5"/><path d="m21 5 5-1 5 22-5 1zM5.5 10h2M5.5 23h2M13.5 10h2M13.5 23h2M23 10l4-.8"/></svg><span class="header-action-label">Тақырыптар тізімі</span></button><button id="headerSignOut" class="secondary" type="button" onclick="signOut()" aria-label="Шығу" title="Шығу"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v16h5M9 12h12M17 8l4 4-4 4"/></svg></button></div></header><div id="status" role="status"></div><button id="navigationBackdrop" class="nav-backdrop" type="button" aria-label="Мәзірді жабу" onclick="closeNavigation()" tabindex="-1" hidden></button><div id="app"></div><nav id="pageEdgeControls" class="page-edge-controls" aria-label="Бетті жылжыту" hidden><button id="pageToTop" type="button" onclick="scrollPageEdge('top')" aria-label="Беттің басына" title="Беттің басына"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16M12 20V8m-6 6 6-6 6 6"/></svg></button><button id="pageToBottom" type="button" onclick="scrollPageEdge('bottom')" aria-label="Беттің соңына" title="Беттің соңына"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M12 4v12m-6-6 6 6 6-6"/></svg></button></nav><footer class="site-copyright">© <span id="copyrightYear">2026</span> НҰРЛАН АҒАЙ</footer><dialog id="dialog"><div id="dialogBody"></div><button class="secondary" onclick="document.querySelector('dialog').close()">Жабу</button></dialog><script>
 {const yearLabel=document.getElementById("copyrightYear");if(yearLabel)yearLabel.textContent=new Date().getFullYear();}
 
 let navigationReturnFocus=null,navigationHoverTimer=null;
@@ -165,7 +168,7 @@ function leaveNavigationHover(event){
 }
 
 function readingControlIcon(name){
- const paths={back:'<path d="m14 5-7 7 7 7M7 12h14"/>',home:'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9"/>',topics:'<rect x="2" y="4" width="5" height="16" rx="1"/><rect x="8" y="4" width="5" height="16" rx="1"/><path d="m16 4 4-1 3 16-4 1zM4 8h1M10 8h1M4 17h1M10 17h1"/>',expand:'<path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>',collapse:'<path d="M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 4H4v16h5M9 12h12M17 8l4 4-4 4"/>'};
+ const paths={forward:'<path d="m10 5 7 7-7 7M17 12H3"/>',top:'<path d="M4 4h16M12 20V8m-6 6 6-6 6 6"/>',bottom:'<path d="M4 20h16M12 4v12m-6-6 6 6 6-6"/>',back:'<path d="m14 5-7 7 7 7M7 12h14"/>',home:'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9"/>',topics:'<rect x="2" y="4" width="5" height="16" rx="1"/><rect x="8" y="4" width="5" height="16" rx="1"/><path d="m16 4 4-1 3 16-4 1zM4 8h1M10 8h1M4 17h1M10 17h1"/>',expand:'<path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>',collapse:'<path d="M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 4H4v16h5M9 12h12M17 8l4 4-4 4"/>'};
  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.home)+'</svg>';
 }
 function readingControlButton(label,action,icon,id=''){
@@ -174,10 +177,10 @@ function readingControlButton(label,action,icon,id=''){
 function readingControlToolbar(lessonId){
  return '<div class="material-toolbar reading-icon-toolbar" role="navigation" aria-label="Сабақты басқару"><div class="reading-controls">'+
  '<button id="materialMenuToggle" class="menu-toggle reading-icon-button" type="button" onclick="toggleNavigation()" aria-label="Мәзірді ашу" title="Мәзір" aria-controls="mainNavigation" aria-expanded="false">'+readingControlIcon('menu')+'</button>'+
- readingControlButton('Артқа',"openLessonPage('"+lessonId+"')",'back')+
+ readingControlButton('Артқа','cabinetHeaderBack()','back')+
+ readingControlButton('Алға','cabinetHeaderForward()','forward','materialForward')+
  readingControlButton('Басты бет','showLatestTopic()','home')+
  readingControlButton('Тақырыптар тізімі','openTopicList()','topics')+
- readingControlButton('Толық экран','toggleMaterialFullscreen()','expand','materialFullscreen')+
  readingControlButton('Шығу','signOut()','logout','materialSignOut')+'</div></div>';
 }
 
@@ -721,7 +724,7 @@ function prepareMaterialDocument(html,stateChannel,bookChannel){
  doc.documentElement.setAttribute('translate','no');doc.documentElement.classList.add('notranslate');
  if(!doc.querySelector('meta[name="google"][content="notranslate"]')){const translationMeta=doc.createElement('meta');translationMeta.setAttribute('name','google');translationMeta.setAttribute('content','notranslate');doc.head.appendChild(translationMeta);}
 
- const script=doc.createElement('script');script.textContent='('+installPageRestrictions.toString()+')();('+materialDocumentNavigation.toString()+')('+JSON.stringify(bookChannel||'')+');('+materialDocumentSizing.toString()+')('+JSON.stringify(bookChannel||'')+');'+(stateChannel?'('+workbookPersistence.toString()+')('+JSON.stringify(stateChannel)+');':'');doc.head.insertBefore(script,doc.head.firstChild);
+ const script=doc.createElement('script');script.textContent='('+materialDocumentScrollControls.toString()+')('+JSON.stringify(bookChannel||'')+');'+'('+installPageRestrictions.toString()+')();('+materialDocumentNavigation.toString()+')('+JSON.stringify(bookChannel||'')+');('+materialDocumentSizing.toString()+')('+JSON.stringify(bookChannel||'')+');'+(stateChannel?'('+workbookPersistence.toString()+')('+JSON.stringify(stateChannel)+');':'');doc.head.insertBefore(script,doc.head.firstChild);
  return '<!doctype html>'+doc.documentElement.outerHTML;
 }
 function workbookPersistence(channel){
@@ -735,7 +738,7 @@ function workbookPersistence(channel){
 let workbookListener=null;let textbookMaterialListener=null;
 function material(id,kind){const routeEpoch=pageRouteEpoch;closeReadingPdf();if(inStudentPreview()&&(kind==='teacher'||!previewLessonAllowed(id)))return;const modeEpoch=studentPreviewEpoch;return run(async()=>{let html=await readMaterialFast(id,kind);if(modeEpoch!==studentPreviewEpoch||routeEpoch!==pageRouteEpoch)return;commitCabinetRoute(routeLessonPath(id,kind==='teacher'?'mugalim':'dapter'));const v=document.getElementById('view');const lesson=data.lessons.find(l=>l.id===id);v.innerHTML=`<section class="material-stage" aria-label="Сабақ материалын оқу">${readingControlToolbar(id)}<iframe id="lessonMaterialFrame" title="Сабақ материалы" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="fullscreen" allowfullscreen></iframe></section>`;closeNavigation(false);setMaterialReading(true);const frame=v.querySelector('iframe');let channel=null;
  if(textbookMaterialListener){window.removeEventListener('message',textbookMaterialListener);textbookMaterialListener=null;}
- const bookChannel=crypto.randomUUID();textbookMaterialListener=e=>{if(applyMaterialDocumentHeight(frame,e,bookChannel))return;if(!frame.isConnected||e.source!==frame.contentWindow||!e.data||e.data.type!=='ubt-open-textbook'||e.data.channel!==bookChannel)return;openMaterialTextbook(e.data.fileId);};window.addEventListener('message',textbookMaterialListener);
+ const bookChannel=crypto.randomUUID();frame._scrollControlChannel=bookChannel;readerScrollFrame=null;readerScrollMax=0;readerScrollTop=0;textbookMaterialListener=e=>{if(applyMaterialScrollState(frame,e,bookChannel))return;if(applyMaterialDocumentHeight(frame,e,bookChannel)){scheduleEdgeControls();return;}if(!frame.isConnected||e.source!==frame.contentWindow||!e.data||e.data.type!=='ubt-open-textbook'||e.data.channel!==bookChannel)return;openMaterialTextbook(e.data.fileId);};window.addEventListener('message',textbookMaterialListener);
  if(workbookListener){window.removeEventListener('message',workbookListener);workbookListener=null;}
  if(kind==='workbook'&&data.user.role==='student'&&!inStudentPreview()){
   channel=crypto.randomUUID();let hash=2166136261;for(let i=0;i<html.length;i++)hash=Math.imul(hash^html.charCodeAt(i),16777619);const key='ubt-workbook:'+data.user.id+':'+id+':'+(hash>>>0);
@@ -989,7 +992,7 @@ function currentCabinetRoute(){
 }
 function commitCabinetRoute(path,replace=false){
  if(inStudentPreview())return;
- const hash='#'+path;if(location.hash!==hash){pageRouteEpoch++;history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+hash);}
+ const hash='#'+path;if(location.hash!==hash){rootBottomDeadline=0;rootBottomMax=-1;const trailState=recordCabinetRoute(path,replace);pageRouteEpoch++;history[replace?'replaceState':'pushState'](trailState?{ubtCabinetTrail:trailState}:null,'',location.pathname+location.search+hash);saveCabinetTrail();}scheduleEdgeControls();
 }
 function showPageRouteError(error){
  if(!data)return;document.getElementById('view').innerHTML='<section class="card"><h2>Бет ашылмады</h2><p role="alert">'+esc(error.message||'Бет табылмады.')+'</p><button onclick="nav(\'lessons\')">Соңғы сабаққа оралу</button></section>';
@@ -1054,7 +1057,7 @@ function routedLessons(t){
  const all=data.lessons.filter(l=>!l.kind||l.kind==='lesson').slice().sort((a,b)=>(Number(b.lessonNumber)||0)-(Number(a.lessonNumber)||0)||(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
  v.innerHTML='<section class="card topic-links"><h2>Тақырыптар тізімі</h2>'+(all.length?all.map(l=>'<a class="topic-link" href="#'+routeLessonPath(l.id)+'"><span>'+esc(lessonLabel(l))+'</span><small>'+esc(l.group)+(l.published?'':' · Жоба')+'</small></a>').join(''):'<p>Әзірге сабақ жоқ.</p>')+'</section>';
 }
-function cabinetHeaderBack(){if(selectedLessonId){openTopicList();return;}showLatestTopic();}
+
 function backToRouteSection(){
  const r=currentCabinetRoute();if(r.kind==='lesson'&&r.id){openLessonPage(r.id);return;}
  nav(['weekly','monthly'].includes(page)?page:'lessons');
@@ -1077,6 +1080,114 @@ window.addEventListener('hashchange',()=>{
  if(inStudentPreview())exitStudentPreview();
  applyCabinetRoute();
 });
+
+// Forward/back stay within this account's cabinet trail.
+let cabinetTrail=null,cabinetTrailOwner='',readerScrollFrame=null,readerScrollMax=0,readerScrollTop=0,edgeUpdatePending=false,rootBottomDeadline=0,rootBottomMax=-1;
+function saveCabinetTrail(){try{sessionStorage.setItem('ubt-cabinet-trail',JSON.stringify(cabinetTrail));}catch(ignore){}}
+function markCabinetTrail(){if(!cabinetTrail)return;const state=history.state&&typeof history.state==='object'?history.state:{};history.replaceState({...state,ubtCabinetTrail:{id:cabinetTrail.id,pos:cabinetTrail.index}},'',location.pathname+location.search+location.hash);saveCabinetTrail();}
+function ensureCabinetTrail(){
+ if(!token||!data||inStudentPreview())return null;
+ const owner=String(data.user.id||'')+':'+String(data.user.role||''),path=location.hash.slice(1)||routePagePath('lessons');
+ if(cabinetTrail&&cabinetTrailOwner===owner)return cabinetTrail;
+ cabinetTrailOwner=owner;let saved;try{saved=JSON.parse(sessionStorage.getItem('ubt-cabinet-trail')||'null');}catch(ignore){}
+ const state=history.state?.ubtCabinetTrail;
+ if(saved?.owner===owner&&typeof saved.id==='string'&&state?.id===saved.id&&Array.isArray(saved.paths)&&saved.paths.length<=1000&&Number.isInteger(state.pos)&&state.pos>=0&&state.pos<saved.paths.length&&saved.paths[state.pos]===path){
+  cabinetTrail=saved;cabinetTrail.index=state.pos;
+ }else cabinetTrail={owner,id:crypto.randomUUID(),index:0,paths:[path]};
+ markCabinetTrail();return cabinetTrail;
+}
+function recordCabinetRoute(path,replace){
+ const trail=ensureCabinetTrail();if(!trail)return null;
+ if(replace){trail.paths[trail.index]=path;}
+ else{trail.paths=trail.paths.slice(0,trail.index+1);trail.paths.push(path);trail.index++;}
+ return {id:trail.id,pos:trail.index};
+}
+function syncCabinetTrail(){
+ rootBottomDeadline=0;rootBottomMax=-1;const trail=ensureCabinetTrail();if(!trail)return;
+ const path=location.hash.slice(1)||routePagePath('lessons'),state=history.state?.ubtCabinetTrail;
+ if(state?.id===trail.id&&Number.isInteger(state.pos)&&trail.paths[state.pos]===path)trail.index=state.pos;
+ else if(trail.paths[trail.index]!==path){trail.paths=trail.paths.slice(0,trail.index+1);trail.paths.push(path);trail.index++;markCabinetTrail();}
+ saveCabinetTrail();scheduleEdgeControls();
+}
+function updateCabinetForward(){
+ const trail=ensureCabinetTrail(),disabled=!trail||inStudentPreview()||trail.index>=trail.paths.length-1;
+ for(const id of ['headerForward','materialForward']){const el=document.getElementById(id);if(el){el.disabled=disabled;el.setAttribute('aria-disabled',String(disabled));}}
+}
+function cabinetHeaderForward(){const trail=ensureCabinetTrail();if(trail&&!inStudentPreview()&&trail.index<trail.paths.length-1)history.forward();}
+function cabinetHeaderBack(){
+ if(inStudentPreview()){if(selectedLessonId)openTopicList();else showLatestTopic();return;}
+ const trail=ensureCabinetTrail();if(!trail)return;
+ const route=currentCabinetRoute();
+ const parent=route.kind==='lesson'?(route.part?routeLessonPath(route.id):'/taqyryptar'):'';
+ if(parent){
+  let at=-1;for(let i=trail.index-1;i>=0;i--)if(trail.paths[i]===parent){at=i;break;}
+  if(at>=0){history.go(at-trail.index);return;}
+  // A direct material link also needs a lesson parent while retaining Forward.
+  const current=location.hash.slice(1),state=history.state&&typeof history.state==='object'?history.state:{};
+  trail.paths=trail.paths.slice(0,trail.index+1);trail.paths[trail.index]=parent;
+  history.replaceState({...state,ubtCabinetTrail:{id:trail.id,pos:trail.index}},'',location.pathname+location.search+'#'+parent);
+  trail.paths.push(current);trail.index++;
+  history.pushState({...state,ubtCabinetTrail:{id:trail.id,pos:trail.index}},'',location.pathname+location.search+'#'+current);
+  saveCabinetTrail();history.back();return;
+ }
+ if(trail.index>0){history.back();return;}showLatestTopic();
+}
+function materialDocumentScrollControls(channel){
+ if(!channel)return;let pending=false,bottomDeadline=0,bottomMax=-1;
+ function report(){pending=false;if(!document.body)return;const root=document.scrollingElement||document.documentElement,max=Math.max(0,root.scrollHeight-root.clientHeight);if(Date.now()<bottomDeadline&&max!==bottomMax){bottomMax=max;const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:root.scrollHeight,behavior:reduced?'instant':'smooth'});}parent.postMessage({type:'ubt-material-scroll-state',channel,top:Math.max(0,root.scrollTop),max:Math.max(0,root.scrollHeight-root.clientHeight)},'*');}
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(report);}}
+ window.addEventListener('message',event=>{
+  const p=event.data;if(event.source!==parent||p?.type!=='ubt-material-scroll'||p.channel!==channel||!['top','bottom'].includes(p.edge))return;
+  const root=document.scrollingElement||document.documentElement,reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  bottomDeadline=p.edge==='bottom'?Date.now()+2500:0;bottomMax=Math.max(0,root.scrollHeight-root.clientHeight);window.scrollTo({top:p.edge==='top'?0:root.scrollHeight,behavior:reduced?'instant':'smooth'});
+ });
+ for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,()=>{bottomDeadline=0;},{passive:true});
+ function ready(){schedule();if(typeof ResizeObserver==='function')new ResizeObserver(schedule).observe(document.body);new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,characterData:true});}
+ document.addEventListener('DOMContentLoaded',ready,{once:true});window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);if(document.readyState!=='loading')ready();
+}
+function applyMaterialScrollState(frame,event,channel){
+ const p=event.data;if(!frame.isConnected||event.source!==frame.contentWindow||p?.type!=='ubt-material-scroll-state'||p.channel!==channel)return false;
+ if(!Number.isFinite(p.max)||!Number.isFinite(p.top)||p.max<0||p.max>500000||p.top<0||p.top>p.max+3)return false;
+ readerScrollFrame=frame;readerScrollMax=p.max;readerScrollTop=p.top;scheduleEdgeControls();return true;
+}
+function edgeScrollContext(){
+ if(!token||!data)return null;
+ const frame=document.getElementById('lessonMaterialFrame');
+ if(frame?.isConnected&&document.body.classList.contains('material-reading')){
+  const mobile=typeof window.matchMedia==='function'&&window.matchMedia('(max-width:800px)').matches;
+  if(!mobile)return {frame,max:readerScrollFrame===frame?readerScrollMax:0,top:readerScrollFrame===frame?readerScrollTop:0};
+  const root=document.scrollingElement||document.documentElement;return {root,max:Math.max(0,root.scrollHeight-root.clientHeight),top:root.scrollTop};
+ }
+ if(currentCabinetRoute().kind==='topics'){
+  const root=document.scrollingElement||document.documentElement;return {root,max:Math.max(0,root.scrollHeight-root.clientHeight),top:root.scrollTop};
+ }
+ return null;
+}
+function scheduleEdgeControls(){if(edgeUpdatePending)return;edgeUpdatePending=true;requestAnimationFrame(()=>{edgeUpdatePending=false;updateEdgeControls();});}
+function updateEdgeControls(){
+ updateCabinetForward();const dock=document.getElementById('pageEdgeControls');if(!dock)return;
+ const context=edgeScrollContext();if(context?.root&&Date.now()<rootBottomDeadline&&context.max!==rootBottomMax){rootBottomMax=context.max;const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:context.max,behavior:reduced?'instant':'smooth'});}const visible=!!context&&context.max>80&&!document.body.classList.contains('menu-open');
+ if(dock.hidden===visible)dock.hidden=!visible;
+ document.getElementById('pageToTop').disabled=!visible||context.top<=3;
+ document.getElementById('pageToBottom').disabled=!visible||context.top>=context.max-3;
+}
+function scrollPageEdge(edge){
+ if(!['top','bottom'].includes(edge))return;const c=edgeScrollContext();if(!c)return;
+ if(c.frame){const channel=c.frame._scrollControlChannel;if(channel)c.frame.contentWindow.postMessage({type:'ubt-material-scroll',channel,edge},'*');}
+ else{const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;rootBottomDeadline=edge==='bottom'?Date.now()+2500:0;rootBottomMax=c.max;window.scrollTo({top:edge==='top'?0:c.max,behavior:reduced?'instant':'smooth'});}
+}
+window.addEventListener('hashchange',syncCabinetTrail);
+window.addEventListener('popstate',()=>{syncCabinetTrail();});
+window.addEventListener('scroll',scheduleEdgeControls,{passive:true});
+window.addEventListener('resize',scheduleEdgeControls);
+new MutationObserver(scheduleEdgeControls).observe(document.body,{childList:true,subtree:true});
+scheduleEdgeControls();
+
+for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,()=>{rootBottomDeadline=0;},{passive:true});
+if(typeof ResizeObserver==='function')new ResizeObserver(scheduleEdgeControls).observe(document.body);
+
+document.addEventListener('click',scheduleEdgeControls);
+document.addEventListener('keydown',scheduleEdgeControls);
 
 // Login always uses the site's base URL. Keep only an internal destination per tab.
 let pendingLoginDestination='';

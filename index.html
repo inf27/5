@@ -477,6 +477,7 @@ async function ensureTextbooks(){
  textbookFolderUrl=typeof response.folderUrl==='string'?response.folderUrl:'';
  textbooksLoaded=true;textbookCatalogToken=owner;return true;
 }
+function textbookRoutePath(index){const book=TEXTBOOKS[index];if(!book)return '/books';const position=TEXTBOOKS.slice(0,index+1).filter(b=>b.grade===book.grade).length;return '/books_'+book.grade+'_'+position;}
 function textbookName(book){return book.grade+'-сынып — '+book.publisher;}
 function textbooks(teacher){
  if(!textbooksLoaded||textbookCatalogToken!==token){document.getElementById('view').innerHTML='<section class="card"><p>Оқулықтар жүктелуде…</p></section>';run(async()=>{if(await ensureTextbooks()&&page==='textbooks'&&data)textbooks(data.user.role==='teacher');});return;}
@@ -968,7 +969,7 @@ function enterStudentPreview(group,lessonId){
 
 // Bookmarkable cabinet pages. The URL contains no token, password or pupil name.
 let pageRouteReady=false,pageRouteEpoch=0,selectedLessonId='',routeShellOnly=false;
-const CABINET_ROUTES={lessons:'basty_bet',curriculum:'jospar',weekly:'aptalyq-testter',monthly:'ailyq-testter',textbooks:'oqulyqtar',students:'oqushylar',results:'natizheler',progress:'ulgerim',mistakes:'qateler',completion:'oryndalu',diagnostics:'diagnostika',openStats:'youtube'};
+const CABINET_ROUTES={lessons:'basty_bet',curriculum:'jospar',weekly:'aptalyq-testter',monthly:'ailyq-testter',textbooks:'books',students:'oqushylar',results:'natizheler',progress:'ulgerim',mistakes:'qateler',completion:'oryndalu',diagnostics:'diagnostika',openStats:'youtube'};
 const TEACHER_PAGES=new Set(['students','completion','diagnostics','openStats']);
 function assessmentRouteNumber(lesson){
  const n=Number(lesson.assessmentNumber);if(Number.isInteger(n)&&n>0)return n;
@@ -1010,6 +1011,9 @@ function currentCabinetRoute(){
  if(assessment){const number=Number(assessment[1]),assessmentKind=assessment[2]==='apta'?'weekly':'monthly',group=assessment[3]||'',found=numberedAssessmentCandidates(assessmentKind,number,group);return {kind:'lesson',numbered:true,assessmentKind,number,group,id:found.length===1?found[0].id:'',part:'test'};}
  const numbered=path.match(/^\/?([1-9]\d{0,3})-sabaq(?:_([123jmu]))?(?:\?top=([^#]+))?$/);
  if(numbered){const number=Number(numbered[1]),group=numbered[3]||'',part={1:'mugalim',2:'dapter',3:'test',m:'mugalim',j:'dapter',u:'test'}[numbered[2]]||'',found=numberedLessonCandidates(number,group);return {kind:'lesson',numbered:true,number,group,id:found.length===1?found[0].id:'',part};}
+ if(path==='/oqulyqtar'||path==='books')return {kind:'section',page:'textbooks'};
+ const gradeBook=path.match(/^\/?books_([5-9]|1[01])_([1-9]\d{0,2})$/);if(gradeBook)return {kind:'book',grade:Number(gradeBook[1]),bookIndex:Number(gradeBook[2])};
+ const numberedBook=path.match(/^\/?([1-9]\d{0,3})-oqulyq$/);if(numberedBook)return {kind:'book',number:Number(numberedBook[1])};
  if(!path||path==='/')return {kind:'section',page:'lessons'};
  if(path==='/songy-sabaq')return {kind:'section',page:'lessons'};
  if(path==='/taqyryptar')return {kind:'topics'};
@@ -1076,9 +1080,9 @@ async function applyCabinetRoute(){
    page='results';renderRouteShell();await showAttempt(r.id);return;
   }
   if(r.kind==='book'){
-   await ensureTextbooks();if(!isCurrent())return;const index=TEXTBOOKS.findIndex(b=>b.fileId===r.id);
-   if(index<0)throw Error('Оқулық табылмады немесе оған қолжетімділік жоқ.');
-   page='textbooks';renderRouteShell();routeOriginalBook(index);
+   await ensureTextbooks();if(!isCurrent())return;const index=r.grade?TEXTBOOKS.map((b,i)=>({b,i})).filter(x=>x.b.grade===r.grade)[r.bookIndex-1]?.i??-1:r.number?r.number-1:TEXTBOOKS.findIndex(b=>b.fileId===r.id);
+   if(index<0||!TEXTBOOKS[index])throw Error('Оқулық табылмады немесе оған қолжетімділік жоқ.');
+   commitCabinetRoute(textbookRoutePath(index),true);page='textbooks';renderRouteShell();routeOriginalBook(index);
   }
  }catch(error){if(isCurrent()){
   if(/Кіру уақыты аяқталды|Қайта кіріңіз/.test(error.message)){clearSessionToken();token='';data=null;showLogin();status(error.message,true);}
@@ -1114,7 +1118,7 @@ lessons=routedLessons;
 uploadForm=function(){commitCabinetRoute('/sabaq-qosu');return routeOriginalUpload();};
 assessmentForm=function(){commitCabinetRoute(routePagePath(page)+'/qosu');return routeOriginalAssessment();};
 replaceFilesForm=function(id){commitCabinetRoute(routeLessonPath(id,'faildar'));return routeOriginalReplace(id);};
-openTextbook=function(index=0){if(textbooksLoaded&&textbookCatalogToken===token&&TEXTBOOKS[index])commitCabinetRoute('/oqulyq/'+encodeURIComponent(TEXTBOOKS[index].fileId));return routeOriginalBook(index);};
+openTextbook=function(index=0){if(textbooksLoaded&&textbookCatalogToken===token&&TEXTBOOKS[index])commitCabinetRoute(textbookRoutePath(index));return routeOriginalBook(index);};
 window.addEventListener('hashchange',()=>{
  if(/^#\d{1,4}$/.test(location.hash)){location.reload();return;}
  if(!token||!data){normalizeLoginURL();return;}
@@ -1160,7 +1164,7 @@ function cabinetHeaderBack(){
  const trail=ensureCabinetTrail();if(!trail)return;
  const route=currentCabinetRoute();
  const routeLesson=data?.lessons?.find(l=>l.id===route.id),assessmentKind=route.assessmentKind||(['weekly','monthly'].includes(routeLesson?.kind)?routeLesson.kind:'');
- const parent=assessmentKind?routePagePath(assessmentKind):route.kind==='lesson'?(route.part&&route.id?routeLessonPath(route.id):'/taqyryptar'):'';
+ const parent=route.kind==='book'?routePagePath('textbooks'):assessmentKind?routePagePath(assessmentKind):route.kind==='lesson'?(route.part&&route.id?routeLessonPath(route.id):'/taqyryptar'):'';
  if(parent){
   let at=-1;for(let i=trail.index-1;i>=0;i--)if(trail.paths[i]===parent){at=i;break;}
   if(at>=0){history.go(at-trail.index);return;}
@@ -1233,7 +1237,7 @@ document.addEventListener('keydown',scheduleEdgeControls);
 
 // Login always uses the site's base URL. Keep only an internal destination per tab.
 let pendingLoginDestination='';
-function validLoginDestination(hash){return /^#(?:\/[A-Za-z0-9_/%-]+|sabaq=\d{1,4})$/.test(String(hash||''))||/^#\/?[1-9]\d{0,3}-sabaq(?:_[123jmu])?(?:\?top=[A-Za-z0-9_%.-]+)?$/.test(String(hash||''))||/^#\/?[1-9]\d{0,3}-(?:apta|ai)(?:\?top=[A-Za-z0-9_%.-]+)?$/.test(String(hash||''));}
+function validLoginDestination(hash){return /^#\/?books(?:_([5-9]|1[01])_([1-9]\d{0,2}))?$/.test(String(hash||''))||/^#(?:\/[A-Za-z0-9_/%-]+|sabaq=\d{1,4})$/.test(String(hash||''))||/^#\/?[1-9]\d{0,3}-sabaq(?:_[123jmu])?(?:\?top=[A-Za-z0-9_%.-]+)?$/.test(String(hash||''))||/^#\/?[1-9]\d{0,3}-(?:apta|ai)(?:\?top=[A-Za-z0-9_%.-]+)?$/.test(String(hash||''));}
 function clearPendingLoginDestination(){pendingLoginDestination='';try{sessionStorage.removeItem('ubt-login-destination');}catch(ignore){}}
 function normalizeLoginURL(){
  if(/^#\d{1,4}$/.test(location.hash))return; // Existing public YouTube lesson URLs.

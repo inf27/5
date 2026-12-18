@@ -444,19 +444,58 @@ function pickExamReminder(state){
 }
 function examReminderMarkup(state){
  const cards=state.cards||[];if(!cards.length)return '';
- return '<div class="exam-carousel-wrap"><div class="exam-carousel" tabindex="0" role="region" aria-label="ҰБТ карточкалары" onscroll="updateExamCardPosition(this)">'+cards.map((card,i)=>'<article class="exam-reminder" aria-label="'+(i+1)+' / '+cards.length+'"><strong>ҰБТ-ға бір қадам'+(card.revision?' · Қайталауға арналған':'')+'</strong><p>'+esc(card.rule)+'</p><pre>'+esc(card.example)+'</pre></article>').join('')+'</div><div class="exam-carousel-controls"><button type="button" class="secondary" onclick="moveExamCard(-1)" aria-label="Алдыңғы карточка" data-exam-prev disabled>←</button><span class="exam-card-count" aria-live="polite">1 / '+cards.length+'</span><button type="button" class="secondary" onclick="moveExamCard(1)" aria-label="Келесі карточка" data-exam-next>→</button></div></div>';
+ return '<div class="exam-carousel-wrap"><div class="exam-carousel" tabindex="0" role="region" aria-label="ҰБТ карточкалары" onscroll="updateExamCardPosition(this)">'+cards.map((card,i)=>'<article class="exam-reminder" aria-label="'+(i+1)+' / '+cards.length+'"><strong>ҰБТ-ға бір қадам'+(card.revision?' · Қайталауға арналған':'')+'</strong><p>'+esc(card.rule)+'</p><pre>'+esc(card.example)+'</pre></article>').join('')+'</div><div class="exam-carousel-controls"><button type="button" class="secondary" onclick="moveExamCard(-1)" aria-label="Алдыңғы карточка" data-exam-prev disabled>←</button><button type="button" class="secondary exam-auto-toggle" onclick="toggleExamAuto()" aria-label="Автоматты ауыстыруды тоқтату" title="Автоматты ауыстыруды тоқтату" aria-pressed="false">Ⅱ</button><span class="exam-card-count" aria-live="polite">1 / '+cards.length+'</span><button type="button" class="secondary" onclick="moveExamCard(1)" aria-label="Келесі карточка" data-exam-next>→</button></div></div>';
 }
 function updateExamCardPosition(track){
  const wrap=track.closest('.exam-carousel-wrap');if(!wrap||!track.clientWidth)return;
  const count=track.children.length,index=Math.max(0,Math.min(count-1,Math.round(track.scrollLeft/track.clientWidth)));
  wrap.querySelector('.exam-card-count').textContent=(index+1)+' / '+count;
  wrap.querySelector('[data-exam-prev]').disabled=index===0;wrap.querySelector('[data-exam-next]').disabled=index===count-1;
+ scheduleExamAuto();
 }
 function moveExamCard(direction){
  const track=document.querySelector('#examHomeReminder .exam-carousel');if(!track)return;
  const index=Math.round(track.scrollLeft/track.clientWidth),next=Math.max(0,Math.min(track.children.length-1,index+direction));
  track.scrollTo({left:next*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
+let examAutoTrack=null,examAutoTimer=null,examAutoPaused=false,examAutoPressed=false;
+function scheduleExamAuto(){
+ clearTimeout(examAutoTimer);examAutoTimer=null;
+ const track=examAutoTrack;if(!track||!track.isConnected||document.hidden||examAutoPaused)return;
+ examAutoTimer=setTimeout(()=>{
+  examAutoTimer=null;if(track!==examAutoTrack||!track.isConnected)return;
+  const wrap=track.closest('.exam-carousel-wrap'),rect=track.getBoundingClientRect();
+  const hovering=matchMedia('(hover: hover)').matches&&wrap.matches(':hover');
+  if(examAutoPressed||hovering||wrap.contains(document.activeElement)||document.hidden||rect.bottom<=0||rect.top>=innerHeight){scheduleExamAuto();return;}
+  const next=(Math.round(track.scrollLeft/track.clientWidth)+1)%track.children.length;
+  track.scrollTo({left:next*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  scheduleExamAuto();
+ },15000);
+}
+function toggleExamAuto(){
+ examAutoPaused=!examAutoPaused;
+ const button=document.querySelector('#examHomeReminder .exam-auto-toggle');
+ if(button){const label=examAutoPaused?'Автоматты ауыстыруды қосу':'Автоматты ауыстыруды тоқтату';button.textContent=examAutoPaused?'▶':'Ⅱ';button.setAttribute('aria-label',label);button.title=label;button.setAttribute('aria-pressed',String(examAutoPaused));}
+ scheduleExamAuto();
+}
+function bindExamAuto(){
+ const track=document.querySelector('#examHomeReminder .exam-carousel');if(track===examAutoTrack)return;
+ clearTimeout(examAutoTimer);examAutoTimer=null;examAutoTrack=track;examAutoPressed=false;examAutoPaused=false;
+ if(!track)return;
+ const wrap=track.closest('.exam-carousel-wrap');
+ wrap.addEventListener('pointerenter',()=>{if(matchMedia('(hover: hover)').matches)clearTimeout(examAutoTimer);});
+ wrap.addEventListener('pointerleave',scheduleExamAuto);
+ wrap.addEventListener('focusin',()=>clearTimeout(examAutoTimer));
+ wrap.addEventListener('focusout',()=>setTimeout(scheduleExamAuto,0));
+ wrap.addEventListener('pointerdown',()=>{examAutoPressed=true;clearTimeout(examAutoTimer);});
+ wrap.addEventListener('pointerup',()=>{examAutoPressed=false;scheduleExamAuto();});
+ wrap.addEventListener('pointercancel',()=>{examAutoPressed=false;scheduleExamAuto();});
+ scheduleExamAuto();
+}
+new MutationObserver(bindExamAuto).observe(document.getElementById('app'),{childList:true,subtree:true});
+document.addEventListener('visibilitychange',scheduleExamAuto);
+window.addEventListener('pointerup',()=>{if(examAutoPressed){examAutoPressed=false;scheduleExamAuto();}});
+
 function cabinetWelcome(){
  const user=(inStudentPreview()?studentPreviewSource:data).user,identity=String(user.id||user.login||user.name||'');
  if(!examWelcomeState||examWelcomeState.token!==token||examWelcomeState.identity!==identity){

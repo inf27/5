@@ -967,7 +967,7 @@ function materialFloatingViewport(channel){
  document.addEventListener('click',event=>{
   if(!viewport?.mobile)return;
   const button=event.target.closest?.('#lesson-go-top,#lesson-go-bottom,#lesson-open-toc');
-  if(button){event.preventDefault();event.stopImmediatePropagation();if(button.id==='lesson-open-toc'){const toc=document.getElementById('lesson-toc');if(toc){place();if(!toc.open)toc.show();place();toc.querySelector('.toc-close')?.focus({preventScroll:true});}}else parent.postMessage({type:'ubt-material-floating-action',channel,edge:button.id==='lesson-go-top'?'top':'bottom'},'*');return;}
+  if(button){event.preventDefault();event.stopImmediatePropagation();if(button.id==='lesson-open-toc'){const toc=document.getElementById('lesson-toc');if(toc){if(toc.open){toc.close();button.setAttribute('aria-expanded','false');}else{place();toc.show();place();button.setAttribute('aria-expanded','true');toc.querySelector('.toc-close')?.focus({preventScroll:true});}}}else parent.postMessage({type:'ubt-material-floating-action',channel,edge:button.id==='lesson-go-top'?'top':'bottom'},'*');return;}
   const link=event.target.closest?.('#lesson-toc a[href^="#"]');if(!link)return;
   event.preventDefault();event.stopImmediatePropagation();let id;try{id=decodeURIComponent(link.hash.slice(1));}catch(ignore){return;}const target=document.getElementById(id);if(!target)return;document.getElementById('lesson-toc').close();
   parent.postMessage({type:'ubt-material-floating-action',channel,target:Math.max(0,target.getBoundingClientRect().top+window.scrollY)},'*');

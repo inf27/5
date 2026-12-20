@@ -413,7 +413,7 @@ function ensureExamCards(){
  if(!examCardLoadPromise){
   const url=new URL('revision-cards.json?v=2000-20261218',document.baseURI);
   examCardLoadPromise=fetch(url.href,{credentials:'omit',cache:'force-cache'}).then(response=>{if(!response.ok)throw Error('Карточкалар файлы табылмады.');return response.json();}).then(cards=>{
-   if(!Array.isArray(cards)||cards.length<5||new Set(cards.map(c=>c.id)).size!==cards.length||cards.some(c=>!c||typeof c.id!=='string'||typeof c.group!=='string'||typeof c.rule!=='string'||typeof c.example!=='string'))throw Error('Карточкалар пішімі дұрыс емес.');
+   if(!Array.isArray(cards)||cards.length<10||new Set(cards.map(c=>c.id)).size!==cards.length||cards.some(c=>!c||typeof c.id!=='string'||typeof c.group!=='string'||typeof c.rule!=='string'||typeof c.example!=='string'))throw Error('Карточкалар пішімі дұрыс емес.');
    examReminderCards=cards;return cards;
   }).catch(error=>{examCardLoadPromise=null;throw error;});
  }
@@ -457,9 +457,9 @@ function pickExamReminder(state){
  const {available,weak}=examReminderCandidates(state);
  let previous=[];try{const saved=JSON.parse(state.previous);previous=Array.isArray(saved)?saved:[String(saved)];}catch(e){if(state.previous)previous=[state.previous];}
  let pool=available.filter(c=>!previous.includes(c.id));
- if(pool.length<5)pool=available.slice();
+ if(pool.length<10)pool=available.slice();
  state.cards=[];
- for(let i=0;i<5&&pool.length;i++){
+ for(let i=0;i<10&&pool.length;i++){
   const usedGroups=new Set(state.cards.map(c=>c.group));
   const diverse=pool.filter(c=>!usedGroups.has(c.group));
   const candidates=diverse.length?diverse:pool;
